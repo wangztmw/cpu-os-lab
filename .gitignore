@@ -1,0 +1,13 @@
+# 电路备份（Logisim 自动生成的 ~ 文件）
+*~
+*.circ.bak
+
+# MARS 导出的机器码（可由 .asm 重新生成）
+*.hex
+asm/**/*.hex
+
+# macOS
+.DS_Store
+
+# Java
+*.class
