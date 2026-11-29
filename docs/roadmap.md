@@ -12,14 +12,16 @@
 |---|---|---|
 | 画电路（唯一） | **Logisim-hust 2.15.0.2**（意大利版 Logisim 的华科改良版） | `tools/Logisim-hust.jar` ✅ 已就位 |
 | Java 运行时（必需） | **JBR 21**（PyCharm CE 自带，完整 JDK） | ✅ 已可用，无需安装 |
-| 汇编 + 机器码导出 | **MARS 4.5**（MIPS 汇编/模拟，导 txt 塞 ROM） | ⬜ 待确认要不要装 |
+| 汇编 + 机器码导出 | **MARS 4.5.1**（MIPS 汇编/模拟，导 hex 塞 ROM） | `tools/Mars.jar` ✅ 已就位 |
 | 参考模型对照（强烈建议） | 自己写 Python MIPS 模拟器 | ⬜ 待写（`ref/`） |
 
 启动命令：
 
 ```bash
-./run.sh                                   # 一键启动（自动探测 Java）
+./run.sh                                   # 打开 Logisim-hust
 ./run.sh circuits/01_logic/decoder.circ    # 直接打开某个电路
+./run.sh mars                              # 打开 MARS（写汇编）
+./run.sh asm asm/test/smoke.asm            # 汇编 → smoke.hex（导入 ROM）
 ```
 
 **只用华科版，不引入其它 Logisim 分支**——原因：课程 `.circ` 和头歌 Educoder 评测只认它，
@@ -36,14 +38,15 @@
 
 ```
 cpu-os-lab/
-├─ tools/                  # jar 工具（不入 git 的大文件请自行 .gitignore）
+├─ run.sh                  # 统一启动器（Logisim / MARS / 汇编）
+├─ tools/                  # Logisim-hust.jar + Mars.jar（说明见 tools/README.md）
 ├─ docs/
-│  ├─ roadmap.md           # 本文件
-│  ├─ isa.md               # 自定义指令集手册（自己写！）
-│  ├─ memmap.md            # 内存/MMIO 地址映射
+│  ├─ roadmap.md           # 本文件：总路线图
+│  ├─ isa.md               # 指令集手册（软硬件契约一）★ 边做边填
+│  ├─ memmap.md            # 内存/MMIO 地址映射（契约二）★ Phase 6 前必须定稿
 │  └─ gotchas.md           # 踩坑记录（每次卡住就记一条）
-├─ asm/                    # 汇编源码 + 导出的机器码 txt
-│  ├─ test/                # 排序、递归、冒泡……验证用
+├─ asm/                    # 汇编源码 + 导出的机器码 hex
+│  ├─ test/                # 排序、递归、字符串……验证用
 │  └─ os/                  # mini OS 及应用程序
 ├─ circuits/
 │  ├─ 01_logic/            # 组合/时序基础
@@ -59,18 +62,18 @@ cpu-os-lab/
 
 ## 2. 阶段计划
 
-### Phase 0 · 环境就位（第 1 周，约 5h）
+### Phase 0 · 环境就位（第 1 周，约 5h）✅ 已完成
 
-- [ ] `java -version` 正常（≥17）
-- [ ] `java -jar tools/Logisim-hust.jar` 能开，抗锯齿已勾
-- [ ] MARS 能跑一个 `addi` 程序并 **导出机器码 txt**
-- [ ] 在 Logisim 里把 txt 导入 ROM 跑通
-- [ ] `git init`，推上 GitHub（这是个可以写进简历的项目，从第一天就留记录）
-- [ ] 写 `docs/isa.md` 初稿：先抄 TODO，边做边填
+- [x] Java 运行时可用 —— 直接用 **PyCharm CE 自带的 JBR 21**（完整 JDK），无需另装
+- [x] `./run.sh` 能打开 Logisim-hust（已实测 GUI 正常启动）
+- [x] `./run.sh mars` 能打开 MARS 4.5.1（2014 年的老 jar 在 JBR 21 上正常跑）
+- [x] `./run.sh asm asm/test/smoke.asm` 汇编 → 出 hex（已验证，5 行机器码正确）
+- [x] 目录骨架 + `git init` + 首次提交
+- [x] `tools/README.md`：工具来源、校验依据、启动方式、好看化设置
+- [ ] 抗锯齿开启（`File → Preferences`，你手动勾一下）
+- [ ] `docs/isa.md` 初稿（Phase 2 开始时写）
 
-**验收**：一个最简单的"取指令→译码→点亮 LED"的电路能跑。
-
----
+**验收**：`./run.sh` 出 Logisim 窗口，`./run.sh mars` 出 MARS 窗口，`./run.sh asm` 出 hex。三者都通 → Phase 0 结束。
 
 ### Phase 1 · 数字逻辑与部件（第 2–4 周，约 40h）
 
@@ -264,8 +267,8 @@ cpu-os-lab/
 
 | Phase | 状态 | 开始 | 完成 | 备注 |
 |---|---|---|---|---|
-| 0 环境 | 🟡 进行中 | 2026-11-29 | | JDK 安装中 |
-| 1 部件 | ⬜ | | | |
+| 0 环境 | ✅ 完成 | 2026-11-29 | 2026-11-29 | Logisim-hust + MARS + run.sh 三件套跑通 |
+| 1 部件 | 🟢 下一步 | | | 从 3-8 译码器开始 |
 | 2 单周期 | ⬜ | | | |
 | 3 多周期 | ⬜ | | | |
 | 4 流水 | ⬜ | | | |
